@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/glodrik-forge/ansible-collection-glodrik.report/security/policy
+    about: Use the Glodrik private reporting channel and mention the affected CLA component.
+  - name: CLA signing instructions
+    url: https://github.com/glodrik-forge/cla#signing
+    about: Read how to sign and what to do if the checker cannot find your account.
+...

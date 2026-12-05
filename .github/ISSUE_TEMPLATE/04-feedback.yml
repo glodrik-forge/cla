@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+name: Share feedback
+description: Tell us what worked well or could be clearer in the CLA or its GitHub check.
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What would you like to share?
+      description: Describe what helped, what was confusing, or where the documentation could improve.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Page, section, or example
+      description: If your feedback relates to something specific, include a link or its name.
+...

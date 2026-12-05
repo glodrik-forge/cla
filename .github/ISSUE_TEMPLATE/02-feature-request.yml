@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+name: Feature request
+description: Suggest a new capability or improvement for the CLA or its GitHub check.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Search
+        [existing issues](https://github.com/glodrik-forge/cla/issues?q=is%3Aissue)
+        before opening a new one.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: What are you trying to do?
+      description: Describe your workflow and what makes it difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would help?
+      description: Describe the result you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives
+      description: Share anything you already tried or considered.
+...
