@@ -11,13 +11,14 @@ You sign once, for yourself, and it covers all Glodrik projects.
 
 1. Open your pull request. A comment asks you to sign the CLA.
 2. Read the CLA it links to.
-3. Post this comment in your pull request:
+3. Post this as a new comment in your pull request, with nothing else in it:
 
    ```text
    I have read the Glodrik CLA 1.0 and I hereby sign it.
    ```
 
-The check **CLA** of your pull request then turns green.
+The check **CLA** of your pull request then turns green. An edited comment doesn't count; if you made a mistake,
+post a new one.
 
 Everyone who wrote part of the pull request signs, also co-authors named in commit messages. If you contribute as
 part of your job, make sure your employer allows it (section 6 of the CLA).
@@ -26,6 +27,14 @@ part of your job, make sure your employer allows it (section 6 of the CLA).
 
 The check knows you by the e-mail address of your commits. If that address isn't added to your GitHub account, the
 comment lists those commits. Add the address in your GitHub settings under **Emails**, then comment `recheck`.
+
+Co-authors are known by their GitHub no-reply address, which their GitHub settings show under **Emails**:
+
+```text
+Co-authored-by: Name <ID+login@users.noreply.github.com>
+```
+
+The check lists co-authors named with another address. Change the commit messages, then comment `recheck`.
 
 ## Projects
 

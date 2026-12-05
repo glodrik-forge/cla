@@ -119,14 +119,16 @@ You granted Us, so We keep them as long as We use Your Contributions and until c
 The legal bases are the performance of this Agreement and Our legitimate interest in being able to prove Our rights
 (Article 6(1)(b) and (f) GDPR).
 
-We keep them in a private repository on GitHub, which processes them for Us; GitHub may process data in the United
-States, under the EU–US Data Privacy Framework and GitHub's data protection agreement. We don't publish them. Your
-comment in the pull request is public, as everything in a public repository is.
+We keep the records in a private repository on GitHub. GitHub, Inc. hosts it under its own terms and privacy
+statement and may process the data in the United States. For transfers there, We rely on GitHub's certification
+under the EU–US Data Privacy Framework (adequacy decision of the European Commission of 10 July 2023). We don't
+publish the records. Your signing comment is visible to anyone who can read the pull request.
 
-The controller is René Koch, privacy@glodrik.com. You may ask for access to Your data, for its correction or erasure, for the
-restriction of its processing and for a copy of it, and You may object to processing based on Our legitimate
-interest. As long as We need Your data to prove Our rights, We keep it despite a request for erasure or an
-objection. You may lodge a complaint with a data protection authority, in Austria the Datenschutzbehörde
+The controller is René Koch, privacy@glodrik.com. You may ask for access to Your data, for its correction or erasure,
+for the restriction of its processing and for a copy of it, and You may object to processing based on Our legitimate
+interest. Where We still need Your data to establish, exercise or defend legal claims about Your Contributions, We
+may keep it despite a request for erasure (Article 17(3)(e) GDPR) or an objection (Article 21(1) GDPR), and We tell
+You why. You may lodge a complaint with a data protection authority, in Austria the Datenschutzbehörde
 (https://www.dsb.gv.at).
 
 ## 12. General

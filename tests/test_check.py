@@ -19,13 +19,19 @@ REPO = "glodrik-forge/glodrik"
 SIGNATURES = f"/repos/{check.CONFIG['signatures_repository']}/contents/{check.CONFIG['signatures']}"
 SENTENCE = check.CONFIG["sentence"]
 DIGEST = hashlib.sha256((check.HERE / "CLA.md").read_bytes()).hexdigest()
+ACCOUNTS: dict[int, dict] = {}  # what /user/{number} knows
 
 
 def user(login: str, number: int, kind: str = "User") -> dict:
     return {"login": login, "id": number, "type": kind}
 
 
-ANNA, BEN = user("anna", 1), user("ben", 2)
+ANNA, BEN, CARL = user("anna", 1), user("ben", 2), user("carl", 3)
+ACCOUNTS.update({u["id"]: u for u in (ANNA, BEN, CARL)})
+
+
+def commit(author: dict | None, message: str = "Change") -> dict:
+    return {"author": author, "message": message}
 
 
 class FakeGitHub(check.GitHub):
@@ -33,8 +39,15 @@ class FakeGitHub(check.GitHub):
 
     def __init__(self, commits: list[dict | None], signatures: list[dict] | None = None, state: str = "open"):
         super().__init__("token")
-        self.commits = [{"sha": f"{i:07d}abcdef", "author": a} for i, a in enumerate(commits, 1)]
+        self.commits = []
+        for i, c in enumerate(commits, 1):
+            c = c if c is None or "message" in c else commit(c)
+            c = c or commit(None)
+            self.commits.append({"sha": f"{i:07d}abcdef", "author": c["author"], "commit": {"message": c["message"]}})
+        self.commits[-1]["sha"] = "head123"
         self.total = len(self.commits)  # what the pull request says it has
+        self.heads = ["head123"]  # the pull request's head at each read; the last one stays
+        self.bases = [{"ref": "main", "sha": "base123"}]
         self.state = state
         self.comments: list[dict] = []
         self.statuses: list[dict] = []
@@ -43,16 +56,27 @@ class FakeGitHub(check.GitHub):
         self.conflicts = 0  # PUTs that answer 409 first, as if someone else wrote
         self.writes = 0
 
-    def comment(self, by: dict, text: str) -> None:
+    def comment(self, by: dict, text: str, edited: bool = False) -> None:
         self.comments.append(
-            {"id": 100 + len(self.comments), "user": by, "body": text, "created_at": "2026-12-05T10:00:00Z"}
+            {
+                "id": 100 + len(self.comments),
+                "user": by,
+                "body": text,
+                "created_at": "2026-12-05T10:00:00Z",
+                "updated_at": "2026-12-05T10:05:00Z" if edited else "2026-12-05T10:00:00Z",
+            }
         )
 
     def request(self, method, path, body=None):
         base = path.split("?")[0]
         first = "page=1" in path
         if base == f"/repos/{REPO}/pulls/5":
-            return 200, {"number": 5, "state": self.state, "commits": self.total, "head": {"sha": "head123"}}
+            head = self.heads.pop(0) if len(self.heads) > 1 else self.heads[0]
+            target = self.bases.pop(0) if len(self.bases) > 1 else self.bases[0]
+            return 200, {"number": 5, "state": self.state, "commits": self.total, "head": {"sha": head}, "base": target}
+        if base.startswith("/user/"):
+            found = ACCOUNTS.get(int(base.removeprefix("/user/")))
+            return (200, found) if found else (404, {})
         if base == f"/repos/{REPO}/pulls/5/commits":
             return 200, self.commits if first else []
         if base == f"/repos/{REPO}/statuses/head123":
@@ -102,8 +126,8 @@ def commented(gh: FakeGitHub, text: str, by: dict = ANNA) -> tuple[str, dict]:
     }
 
 
-def signed(*users: dict, version: str = check.CONFIG["version"]) -> list[dict]:
-    return [{"login": u["login"], "id": u["id"], "version": version} for u in users]
+def signed(*users: dict, version: str = check.CONFIG["version"], sha256: str = DIGEST) -> list[dict]:
+    return [{"login": u["login"], "id": u["id"], "version": version, "document_sha256": sha256} for u in users]
 
 
 class Check(unittest.TestCase):
@@ -182,6 +206,92 @@ class Check(unittest.TestCase):
         gh = FakeGitHub([ANNA], signatures=signed(ANNA, version="0.9"))
         self.assertEqual(self.run_event(gh, opened()), "failure")
 
+    def test_a_comment_for_previous_terms_is_not_recorded(self):
+        gh = FakeGitHub([ANNA], signatures=[])
+        gh.comment(ANNA, SENTENCE.replace(check.CONFIG["version"], "0.9"))
+        self.assertEqual(self.run_event(gh, opened()), "failure")
+        self.assertEqual(gh.file["signatures"], [])
+
+    def test_a_signature_counts_only_for_the_text_signed(self):
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA, sha256="0" * 64))
+        self.assertEqual(self.run_event(gh, opened()), "failure")
+        self.assertEqual(self.run_event(gh, commented(gh, SENTENCE)), "success")
+        self.assertEqual(len(gh.file["signatures"]), 2)  # the old one stays as it was
+
+    def test_a_changed_text_stops_the_check(self):
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA))
+        with mock.patch.dict(check.CONFIG, {"document_sha256": "0" * 64}), self.assertRaises(SystemExit):
+            self.run_event(gh, opened())
+        self.assertEqual(gh.statuses, [])
+
+    def test_the_recorded_checksum_is_the_text_s(self):
+        self.assertEqual(check.CONFIG["document_sha256"], DIGEST)
+
+    def test_an_edited_comment_does_not_sign(self):
+        gh = FakeGitHub([ANNA], signatures=[])
+        gh.comment(ANNA, SENTENCE, edited=True)
+        self.assertEqual(self.run_event(gh, opened()), "failure")
+        self.assertEqual(gh.writes, 0)
+
+    def test_co_authors_sign(self):
+        message = (
+            "Change\n\nCo-authored-by: Carl <3+carl@users.noreply.github.com>\n"
+            "Co-authored-by: Claude <noreply@anthropic.com>"
+        )
+        gh = FakeGitHub([commit(ANNA, message)], signatures=signed(ANNA))
+        self.assertEqual(self.run_event(gh, opened()), "failure")
+        self.assertIn("Still to sign: @carl", gh.ours()[0]["body"])
+        self.assertEqual(self.run_event(gh, commented(gh, SENTENCE, by=CARL)), "success")
+
+    def test_a_renamed_co_author_is_found_by_number(self):
+        message = "Change\n\nCo-authored-by: Carl <3+carl-before@users.noreply.github.com>"
+        gh = FakeGitHub([commit(ANNA, message)], signatures=signed(ANNA, CARL))
+        self.assertEqual(self.run_event(gh, opened()), "success")
+
+    def test_co_authors_without_a_no_reply_address_block(self):
+        messages = [
+            "Change\n\nCo-authored-by: Dora Example <dora@example.org>",
+            "Change\n\nCo-authored-by: Eve <4+carl@users.noreply.github.com>",  # the number isn't carl's
+            "Change\n\nCo-authored-by: Ben <ben@users.noreply.github.com>",  # valid login, missing ID
+        ]
+        gh = FakeGitHub([commit(ANNA, m) for m in messages], signatures=signed(ANNA))
+        self.assertEqual(self.run_event(gh, opened()), "failure")
+        body = gh.ours()[0]["body"]
+        self.assertIn("Dora Example, Eve, Ben", body)
+        self.assertNotIn("dora@example.org", body)
+        self.assertNotIn("Still to sign", body)
+
+    def test_co_author_looking_prose_is_ignored(self):
+        message = (
+            "Document the trailer format\n\n"
+            "Co-authored-by: Example <example@example.org>\n"
+            "This line is an example in the body.\n\n"
+            "Co-authored-by: Carl\n"
+            " <3+carl@users.noreply.github.com>"
+        )
+        gh = FakeGitHub([commit(ANNA, message)], signatures=signed(ANNA, CARL))
+        self.assertEqual(self.run_event(gh, opened()), "success")
+
+    def test_a_push_during_the_run_sets_no_status(self):
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA))
+        gh.heads = ["head123", "head456"]  # pushed to before the status
+        self.assertEqual(self.run_event(gh, opened()), "")
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA))
+        gh.total = 2  # pushed to before the commits were listed
+        self.assertEqual(self.run_event(gh, opened()), "")
+        self.assertEqual(gh.statuses, [])
+
+    def test_a_new_base_branch_during_the_run_sets_no_status(self):
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA))
+        gh.bases.append({"ref": "release", "sha": "base123"})
+        self.assertEqual(self.run_event(gh, opened()), "")
+        self.assertEqual(gh.statuses, [])
+
+    def test_a_push_to_the_base_branch_during_the_run_still_sets_the_status(self):
+        gh = FakeGitHub([ANNA], signatures=signed(ANNA))
+        gh.bases.append({"ref": "main", "sha": "base456"})  # no event for the pull request follows
+        self.assertEqual(self.run_event(gh, opened()), "success")
+
     def test_bots_and_the_allowlist_do_not_sign(self):
         gh = FakeGitHub([user("renovate[bot]", 3, "Bot"), user("helper", 4, "Bot")])
         self.assertEqual(self.run_event(gh, opened()), "success")
@@ -191,7 +301,7 @@ class Check(unittest.TestCase):
     def test_commits_without_an_account(self):
         gh = FakeGitHub([None], signatures=[])
         self.assertEqual(self.run_event(gh, opened()), "failure")
-        self.assertIn("0000001", gh.ours()[0]["body"])
+        self.assertIn("head123", gh.ours()[0]["body"])
         self.assertNotIn("Still to sign", gh.ours()[0]["body"])
 
     def test_more_commits_than_github_lists(self):
