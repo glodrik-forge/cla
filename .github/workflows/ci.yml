@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 René Koch
 # SPDX-License-Identifier: MIT
 ---
-# Every pull request and every push to main; `ci-ok` is the one check to require. The signatures the check writes
-# to main are tested too, as everything is.
+# Every pull request and every push to main; `ci-ok` is the one check to require.
 name: CI
 
 "on":
@@ -71,9 +70,6 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s tests -v
-      - name: Signatures file
-        if: ${{ !cancelled() }}
-        run: python3 -c 'import json; json.load(open("signatures/version1.json"))["signatures"]'
       - name: reuse
         if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
         run: reuse lint

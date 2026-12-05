@@ -6,18 +6,16 @@ This Contributor License Agreement ("Agreement") is between You and René Koch, 
 projects ("We", "Us"). It covers what You contribute to the Projects named below.
 
 It lets Us offer the Projects under their open source licenses and, in addition, under other terms, such as a
-commercial license or a later version of a license. In return, every Contribution We use stays available under the
-open source license of the Project it was made to. You keep the copyright in Your Contributions and may use them in
+commercial license or a later version of a license. In return, every Contribution We include in a Project is licensed
+under that Project's open source license, for good. You keep the copyright in Your Contributions and may use them in
 any other way You like.
 
 Please read the whole Agreement. You accept it as described in section 10.
 
 ## 1. Definitions
 
-**"You"** means the individual who accepts this Agreement. If You accept it on behalf of a legal entity, such as
-Your employer, "You" means that entity, together with every entity that controls it, that it controls or that is
-under common control with it. "Control" means the power to direct the management of an entity, by contract or
-otherwise, or owning at least fifty percent (50%) of its shares or voting rights.
+**"You"** means the individual who accepts this Agreement. You accept it for Yourself only; if Your employer has
+rights in what You create, section 6.2 applies.
 
 **"Contribution"** means any work of authorship, such as source code, documentation, translations or images, including
 changes and additions to existing work, that You Submit to Us for inclusion in a Project. Something You mark clearly
@@ -26,9 +24,9 @@ in writing as "Not a Contribution" when You Submit it isn't a Contribution.
 **"Submit"** means to send to Us or to a Project in any form, in particular as a pull request, commit, patch, issue or
 comment in a Project's repository or issue tracker.
 
-**"Projects"** means the software and documentation in the repositories of the GitHub organization `glodrik-forge`
-that ask for this Agreement, as listed in the README of the repository `glodrik-forge/cla`, together with their
-future versions and works based on them.
+**"Projects"** means the software and documentation in those repositories of the GitHub organization
+`glodrik-forge` whose contribution guidelines ask for this Agreement, together with their future versions and works
+based on them.
 
 ## 2. Copyright license
 
@@ -43,9 +41,9 @@ You keep all other rights in Your Contributions.
 
 1. We may license Your Contributions, alone or as part of a Project, under any license, whether copyleft, permissive,
    commercial or proprietary.
-2. In return, as long as We distribute a Project with one of Your Contributions in it, We also make that
-   Contribution available under the open source license or licenses that the Project had on the date You Submitted
-   it. For Glodrik, that's the GNU Affero General Public License, version 3 or later; for the `glodrik.report`
+2. In return, We license every Contribution that We include in a Project under the open source license or licenses
+   that the Project had on the date You Submitted it, in addition to any other license, and We never revoke that
+   license. For Glodrik, that's the GNU Affero General Public License, version 3 or later; for the `glodrik.report`
    collection, the GNU General Public License, version 3 or later.
 3. We don't have to use Your Contributions.
 
@@ -70,8 +68,9 @@ You. We name contributors as is customary for the Project, for example in its ve
 
 1. You are legally entitled to grant the licenses in this Agreement.
 2. If Your employer, or anyone else, has rights in what You create, You confirm that You have their permission to
-   Submit Your Contributions under this Agreement, or that they have waived those rights for Your Contributions, or
-   that they have accepted this Agreement themselves.
+   Submit Your Contributions under this Agreement, or that they have waived those rights for Your Contributions. An
+   employer that wants to agree to the Contributions of its staff itself does so by a separate written agreement
+   with Us.
 3. Each of Your Contributions is Your own original work, except as described in section 7.
 4. Your Contributions include complete details of any third-party license or other restriction (such as patents or
    trademarks) that You know of and that applies to any part of them.
@@ -114,10 +113,21 @@ that.
 
 ## 11. Personal data
 
-To document the licenses You granted, We keep the name and number of Your GitHub account, the date You accepted this
-Agreement and the pull request in which You did so, in the public repository `glodrik-forge/cla`. We keep them as
-long as We distribute Your Contributions, because they show that We may. The legal basis is the performance of this
-Agreement (Article 6(1)(b) GDPR).
+When You accept this Agreement, We store the name and number of Your GitHub account, the time You accepted it, the
+version and checksum of the text You accepted, the pull request and the comment. We need them to show which rights
+You granted Us, so We keep them as long as We use Your Contributions and until claims about them are time-barred.
+The legal bases are the performance of this Agreement and Our legitimate interest in being able to prove Our rights
+(Article 6(1)(b) and (f) GDPR).
+
+We keep them in a private repository on GitHub, which processes them for Us; GitHub may process data in the United
+States, under the EU–US Data Privacy Framework and GitHub's data protection agreement. We don't publish them. Your
+comment in the pull request is public, as everything in a public repository is.
+
+The controller is René Koch, privacy@glodrik.com. You may ask for access to Your data, for its correction or erasure, for the
+restriction of its processing and for a copy of it, and You may object to processing based on Our legitimate
+interest. As long as We need Your data to prove Our rights, We keep it despite a request for erasure or an
+objection. You may lodge a complaint with a data protection authority, in Austria the Datenschutzbehörde
+(https://www.dsb.gv.at).
 
 ## 12. General
 

@@ -7,12 +7,6 @@ SPDX-FileCopyrightText = "2026 René Koch"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["signatures/**"]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 René Koch"
-SPDX-License-Identifier = "CC0-1.0"
-
-[[annotations]]
 path = ["README.md", ".gitignore", "config.json", "renovate.json", "requirements-lint.txt"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 René Koch"
