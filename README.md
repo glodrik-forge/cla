@@ -53,3 +53,9 @@ signature. Section 11 of the CLA says how long, and what you can ask for.
 
 For a question or problem with signing, use the [CLA issue chooser](https://github.com/glodrik-forge/cla/issues/new/choose).
 For questions about your signature data, contact [privacy@glodrik.com](mailto:privacy@glodrik.com).
+
+## :robot: AI attribution
+
+[AIA Primarily AI, New content, Human-initiated, Reviewed, Claude Opus 5.5, GPT-6.2 Sol v1.0](https://aiattribution.github.io/)
+
+This agreement and its check are written with AI. Human authors decide what is built, and review and approve every change.
