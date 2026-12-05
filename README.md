@@ -1,4 +1,4 @@
-# Glodrik Contributor License Agreement
+# :memo: Glodrik Contributor License Agreement
 
 Before your pull request to a Glodrik project can be merged, you sign the
 [Glodrik Contributor License Agreement](CLA.md) (CLA). You keep the copyright in your contribution. The CLA allows
@@ -17,8 +17,11 @@ You sign once, for yourself, and it covers all Glodrik projects.
    I have read the Glodrik CLA 1.0 and I hereby sign it.
    ```
 
-The check **CLA** of your pull request then turns green. An edited comment doesn't count; if you made a mistake,
-post a new one.
+Once all authors have signed, the **CLA** check turns green. If you need to correct a signing comment, post a
+new comment with the exact sentence.
+
+If the check says **Expected** and the bot hasn't commented, post `recheck` as a new comment on the pull request.
+The bot will check again and tell you who still needs to sign.
 
 Everyone who wrote part of the pull request signs, also co-authors named in commit messages. If you contribute as
 part of your job, make sure your employer allows it (section 6 of the CLA).
@@ -36,14 +39,17 @@ Co-authored-by: Name <ID+login@users.noreply.github.com>
 
 The check lists co-authors named with another address. Change the commit messages, then comment `recheck`.
 
-## Projects
+## :file_folder: Covered projects
 
 The CLA is asked for by:
 
 - [glodrik](https://github.com/glodrik-forge/glodrik)
 - [ansible-collection-glodrik.report](https://github.com/glodrik-forge/ansible-collection-glodrik.report)
 
-## What's stored
+## :lock: What is stored
 
 Your GitHub account, the time you signed, the CLA's version and the pull request are kept privately as proof of your
 signature. Section 11 of the CLA says how long, and what you can ask for.
+
+For a question or problem with signing, use the [CLA issue chooser](https://github.com/glodrik-forge/cla/issues/new/choose).
+For questions about your signature data, contact [privacy@glodrik.com](mailto:privacy@glodrik.com).
