@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+# The linters, pinned. requirements-lint.txt is compiled from this.
+ruff==0.17.6
+yamllint==1.38.0
+actionlint-py==1.7.12.25
+zizmor==1.33.1
+reuse[charset-normalizer]==6.3.0

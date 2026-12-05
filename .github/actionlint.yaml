@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+# Newer than the list this actionlint knows.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+
+...

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:monthly"
+  ],
+  "rangeStrategy": "auto",
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "One pull request a month, major versions in one of their own; security fixes come at once",
+      "matchPackageNames": [
+        "*"
+      ],
+      "groupName": "dependencies"
+    }
+  ],
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/^requirements-lint\\.txt$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.yml$/"
+      ],
+      "matchStrings": [
+        "_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "extends": [
+      "schedule:monthly"
+    ]
+  },
+  "constraints": {
+    "python": "==3.15.*"
+  }
+}

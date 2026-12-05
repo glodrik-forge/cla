@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+# Every pull request and every push to main; `ci-ok` is the one check to require. The signatures the check writes
+# to main are tested too, as everything is.
+name: CI
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # yamllint disable rule:line-length
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
+  # yamllint enable rule:line-length
+
+jobs:
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: gitleaks
+        run: >-
+          podman run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE"
+          git /repo --config /repo/.gitleaks.toml --no-banner --redact
+
+  lint:
+    name: Linters and tests
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    container:
+      image: quay.io/hummingbird/python:3.15-builder
+      options: --user 0
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare the container
+        working-directory: /
+        run: |
+          dnf -y -q install git-core tar gzip
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the linters
+        id: linters
+        run: |
+          python3 -m venv /opt/lint
+          /opt/lint/bin/pip install --quiet --require-hashes -r requirements-lint.txt
+          echo /opt/lint/bin >> "$GITHUB_PATH"
+      # Each runs although another failed: one look shows everything.
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests -v
+      - name: Signatures file
+        if: ${{ !cancelled() }}
+        run: python3 -c 'import json; json.load(open("signatures/version1.json"))["signatures"]'
+      - name: reuse
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: reuse lint
+      - name: actionlint
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: actionlint
+      - name: zizmor
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: zizmor --offline .github
+      - name: ruff check
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: ruff check .
+      - name: ruff format
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: ruff format --check .
+      - name: yamllint
+        if: ${{ !cancelled() && steps.linters.outcome == 'success' }}
+        run: yamllint .
+
+  ci-ok:
+    name: ci-ok
+    needs: [secrets, lint]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
+...

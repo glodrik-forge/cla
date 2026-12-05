@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "document": "https://github.com/glodrik-forge/cla/blob/main/CLA.md",
+  "sentence": "I have read the Glodrik CLA 1.0 and I hereby sign it.",
+  "repository": "glodrik-forge/cla",
+  "branch": "main",
+  "signatures": "signatures/version1.json",
+  "allowlist": []
+}

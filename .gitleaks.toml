@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+title = "Glodrik CLA"
+
+[extend]
+useDefault = true
+
+# Addresses of someone's own network don't belong in a public repository; nor in its history.
+[[rules]]
+id = "internal-hostname"
+description = "Hostname of an internal network"
+regex = '''(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:(?:int|intern|internal|intranet)\.[a-z0-9-]+(?:\.[a-z0-9-]+)*\.?[a-z]{2,}|intranet|lan)\b'''
+keywords = [".int", ".lan"]

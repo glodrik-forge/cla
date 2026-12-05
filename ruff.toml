@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "I", "B", "S"]
+
+[lint.per-file-ignores]
+# Asserts and fake tokens are the normal idiom in tests.
+"tests/**" = ["S101", "S105", "S106"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
